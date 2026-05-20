@@ -17,6 +17,8 @@ import com.stevencorne.gymhelper.components.NavRoutes
 import com.stevencorne.gymhelper.screens.HomeScreen
 import com.stevencorne.gymhelper.screens.ProfileScreen
 import com.stevencorne.gymhelper.screens.ScheduleScreen
+import com.stevencorne.gymhelper.screens.SignInScreen
+import com.stevencorne.gymhelper.screens.SignUpScreen
 import com.stevencorne.gymhelper.ui.theme.GymHelperTheme
 
 class MainActivity : ComponentActivity() {
@@ -25,11 +27,56 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GymHelperTheme {
-                MainScreen()
+                RootNavigation()
             }
         }
     }
 }
+
+@Composable
+fun RootNavigation() {
+    val rootNavController = rememberNavController()
+
+    NavHost(
+        navController = rootNavController,
+        startDestination = "signin"
+    ) {
+
+
+        composable("signin") {
+            SignInScreen(
+                onNavigateToHome = {
+
+                    rootNavController.navigate("main") {
+                        popUpTo("signin") { inclusive = true }
+                    }
+                },
+                onNavigateToSignUp = {
+                    rootNavController.navigate("signup")
+                }
+            )
+        }
+
+        // 2. Rute Sign Up
+        composable("signup") {
+            SignUpScreen(
+                onNavigateToSignIn = { rootNavController.popBackStack() },
+                onNavigateToHome = {
+                    rootNavController.navigate("main") {
+                        popUpTo("signup") { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        // 3. Rute Utama (Aplikasi dengan Bottom Bar)
+        composable("main") {
+            // Panggil MainScreen aslimu di sini
+            MainScreen()
+        }
+    }
+}
+
 
 @Composable
 fun MainScreen() {
