@@ -48,7 +48,6 @@ val CustomFontFamily = FontFamily(
     Font(R.font.supermindset, FontWeight.Normal),
 )
 
-// --- Tampilan Utama Sign Up ---
 @Composable
 fun SignUpScreen(onNavigateToSignIn: () -> Unit, onNavigateToHome: () -> Unit) {
     var namaLengkap by remember { mutableStateOf("") }
@@ -100,7 +99,7 @@ fun SignUpScreen(onNavigateToSignIn: () -> Unit, onNavigateToHome: () -> Unit) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f) // Membuat kotak ini mengambil sisa ruang yang tersedia
+                    .weight(1f)
                     .background(BackgroundWhite.copy(alpha = 0.4f), shape = RoundedCornerShape(24.dp))
                     .border(2.5.dp, Color.Black, shape = RoundedCornerShape(24.dp))
                     .padding(24.dp)
@@ -108,7 +107,7 @@ fun SignUpScreen(onNavigateToSignIn: () -> Unit, onNavigateToHome: () -> Unit) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState()) // Memindahkan scroll ke sini
+                        .verticalScroll(rememberScrollState())
                 ) {
                     GymTextField(label = "Nama Lengkap", placeholder = "Contoh: John Doe", value = namaLengkap, onValueChange = { namaLengkap = it }, keyboardType = KeyboardType.Text)
                     GymTextField(label = "Nama Panggilan", placeholder = "Contoh: J-Dogg", value = namaPanggilan, onValueChange = { namaPanggilan = it }, keyboardType = KeyboardType.Text)

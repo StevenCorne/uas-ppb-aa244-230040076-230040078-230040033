@@ -99,7 +99,6 @@ fun SignInScreen(
                     .padding(24.dp)
             ) {
                 Column {
-                    // Input Email
                     Text(
                         text = "Email Address",
                         fontSize = 16.sp,
@@ -116,7 +115,6 @@ fun SignInScreen(
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // Input Password
                     Text(
                         text = "Password",
                         fontSize = 16.sp,
@@ -136,7 +134,6 @@ fun SignInScreen(
 
                     Spacer(modifier = Modifier.height(36.dp))
 
-                    // Tombol Daftar / Masuk
                     Button(
                         onClick = { onNavigateToHome() },
                         modifier = Modifier
@@ -160,7 +157,6 @@ fun SignInScreen(
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // Teks Bawah
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Text(
                             text = buildAnnotatedString {
@@ -182,9 +178,6 @@ fun SignInScreen(
     }
 }
 
-// ==========================================
-// 3. CUSTOM COMPONENT (Input Field Presisi)
-// ==========================================
 @Composable
 private fun CustomTextField(
     value: String,
@@ -212,7 +205,6 @@ private fun CustomTextField(
                         .fillMaxWidth()
                         .padding(vertical = 12.dp)
                 ) {
-                    // Leading Icon (Email / Lock)
                     Icon(
                         imageVector = leadingIcon,
                         contentDescription = null,
@@ -235,7 +227,6 @@ private fun CustomTextField(
                         innerTextField()
                     }
 
-                    // Trailing Icon (Mata / Visibility)
                     if (trailingIcon != null) {
                         Icon(
                             imageVector = trailingIcon,
@@ -247,7 +238,6 @@ private fun CustomTextField(
                         )
                     }
                 }
-                // Garis bawah form
                 HorizontalDivider(thickness = 1.5.dp, color = Color.Black)
             }
         }

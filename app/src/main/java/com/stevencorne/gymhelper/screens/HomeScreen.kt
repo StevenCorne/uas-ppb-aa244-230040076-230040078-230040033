@@ -199,7 +199,6 @@ fun HomeScreenContent() {
         item {
             SearchBarSection(
                 onSearchTriggered = { query ->
-                    // Logika mencocokkan teks pencarian dengan INDEX item di dalam LazyColumn
                     val targetIndex = when {
                         query.contains(
                             "bench",
@@ -219,7 +218,6 @@ fun HomeScreenContent() {
                         else -> -1
                     }
 
-                    // Jika keyword cocok, lakukan animasi scroll otomatis ke item tersebut
                     if (targetIndex != -1) {
                         coroutineScope.launch {
                             lazyListState.animateScrollToItem(targetIndex)
@@ -369,7 +367,6 @@ fun extractYoutubeId(url: String): String? {
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Kolom input teks kustom (mempertahankan bentuk asli buatanmu)
             BasicTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
@@ -386,7 +383,7 @@ fun extractYoutubeId(url: String): String? {
                                 fontSize = 14.sp
                             )
                         }
-                        innerTextField() // Memunculkan teks asli yang sedang diketik
+                        innerTextField()
                     }
                 }
             )
@@ -399,7 +396,6 @@ fun extractYoutubeId(url: String): String? {
                 modifier = Modifier
                     .size(24.dp)
                     .clickable {
-                        // Memicu pencarian ketika tombol kaca pembesar diklik
                         if (searchQuery.isNotEmpty()) {
                             onSearchTriggered(searchQuery)
                         }
@@ -565,8 +561,6 @@ fun CategoryCarousel(title: String, fotoList: List<Int>) {
         ) {
 
             items(Int.MAX_VALUE) { index ->
-                // Menggunakan rumus % (modulus) agar index raksasa tadi
-                // selalu menghasilkan urutan foto yang benar (0, 1, 2, kembali ke 0, dst)
                 val fotoResId = fotoList[index % fotoList.size]
 
                 Image(
@@ -585,8 +579,6 @@ fun CategoryCarousel(title: String, fotoList: List<Int>) {
 }
 
 
-
-// --- PREVIEW ---
 @Preview(showBackground = true, device = "spec:width=1080px,height=2280px,dpi=400", backgroundColor = 0xFFFFFFFF)
 @Composable
 fun HomeScreenPreview() {

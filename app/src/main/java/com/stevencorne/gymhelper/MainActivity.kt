@@ -57,7 +57,6 @@ fun RootNavigation() {
             )
         }
 
-        // 2. Rute Sign Up
         composable("signup") {
             SignUpScreen(
                 onNavigateToSignIn = { rootNavController.popBackStack() },
@@ -69,9 +68,7 @@ fun RootNavigation() {
             )
         }
 
-        // 3. Rute Utama (Aplikasi dengan Bottom Bar)
         composable("main") {
-            // Panggil MainScreen aslimu di sini
             MainScreen()
         }
     }
