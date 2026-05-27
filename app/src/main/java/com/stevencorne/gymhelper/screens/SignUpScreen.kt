@@ -41,7 +41,14 @@ import com.stevencorne.gymhelper.ui.theme.TextWhite
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import android.app.DatePickerDialog
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
+import com.stevencorne.gymhelper.utilities.AuthManager
+import com.stevencorne.gymhelper.utilities.AuthResponse
+import com.stevencorne.gymhelper.utilities.Profile
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import java.util.*
 
 val CustomFontFamily = FontFamily(
@@ -60,6 +67,12 @@ fun SignUpScreen(onNavigateToSignIn: () -> Unit, onNavigateToHome: () -> Unit) {
     var beratBadan by remember { mutableStateOf("") }
     var kataSandi by remember { mutableStateOf("") }
     var konfirmasiSandi by remember { mutableStateOf("") }
+    val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val authManager = remember {
+        AuthManager(context)
+    }
+
 
     Box(
         modifier = Modifier
@@ -74,7 +87,7 @@ fun SignUpScreen(onNavigateToSignIn: () -> Unit, onNavigateToHome: () -> Unit) {
                 .fillMaxWidth()
                 .scale(1.2f)
                 .align(Alignment.Center)
-                .padding(bottom = 50.dp),
+                .padding(top = 25.dp),
             alpha = 0.15f
         )
 
@@ -132,7 +145,59 @@ fun SignUpScreen(onNavigateToSignIn: () -> Unit, onNavigateToHome: () -> Unit) {
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Button(
-                        onClick = { onNavigateToHome() },
+                        onClick = {
+                            if (
+                                namaLengkap.isEmpty() ||
+                                namaPanggilan.isEmpty() ||
+                                email.isEmpty() ||
+                                nomorTelepon.isEmpty() ||
+                                tanggalLahir.isEmpty() ||
+                                jenisKelamin.isEmpty() ||
+                                tinggiBadan.isEmpty() ||
+                                beratBadan.isEmpty() ||
+                                kataSandi.isEmpty() ||
+                                konfirmasiSandi.isEmpty()
+                            ) {
+                                Toast.makeText(context, "Semua data wajib diisi", Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
+
+                            if (kataSandi != konfirmasiSandi) {
+                                Toast.makeText(context, "Konfirmasi password tidak sama", Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
+
+                            val tinggi = tinggiBadan.toIntOrNull()
+                            val berat = beratBadan.toIntOrNull()
+
+                            if (tinggi == null || berat == null) {
+                                Toast.makeText(context, "Tinggi dan berat harus angka", Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
+
+                            val profile = Profile(
+                                id = "",
+                                nama_lengkap = namaLengkap,
+                                nama_panggilan = namaPanggilan,
+                                nomor_telepon = nomorTelepon,
+                                tanggal_lahir = tanggalLahir,
+                                jenis_kelamin = jenisKelamin,
+                                tinggi_badan = tinggi,
+                                berat_badan = berat
+                            )
+
+                            authManager.signUpUserWithEmail(email, kataSandi, profile)
+                                .onEach { result ->
+                                    if (result is AuthResponse.Success) {
+                                        Toast.makeText(context, "Pendaftaran berhasil! Silakan cek email atau masuk.", Toast.LENGTH_LONG).show()
+                                        onNavigateToSignIn()
+                                    } else if (result is AuthResponse.Error) {
+                                        Toast.makeText(context, result.Message ?: "Gagal mendaftar", Toast.LENGTH_LONG).show()
+                                        Log.e("SignUpError", result.Message ?: "")
+                                    }
+                                }
+                                .launchIn(coroutineScope)
+                        },
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryRed),
                         shape = RoundedCornerShape(16.dp)

@@ -38,10 +38,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stevencorne.gymhelper.R
 import com.stevencorne.gymhelper.ui.theme.BackgroundWhite
-import com.stevencorne.gymhelper.ui.theme.BackgroundGray
 import com.stevencorne.gymhelper.ui.theme.PrimaryRed
 import com.stevencorne.gymhelper.ui.theme.TextGray
-import com.stevencorne.gymhelper.ui.theme.TextWhite
+import android.util.Log
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+import com.stevencorne.gymhelper.utilities.AuthManager
+import com.stevencorne.gymhelper.utilities.AuthResponse
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 
 
@@ -55,6 +60,12 @@ fun SignInScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+
+    val authManager = remember {
+        AuthManager(context)
+    }
 
     Box(
         modifier = modifier
@@ -70,7 +81,7 @@ fun SignInScreen(
                 .fillMaxWidth()
                 .scale(1.15f)
                 .align(Alignment.Center)
-                .padding(bottom = 50.dp),
+                .padding(top = 20.dp),
             alpha = 0.15f
         )
 
@@ -135,7 +146,48 @@ fun SignInScreen(
                     Spacer(modifier = Modifier.height(36.dp))
 
                     Button(
-                        onClick = { onNavigateToHome() },
+                        onClick = {
+                            if (email.isEmpty() || password.isEmpty()) {
+
+                                Toast.makeText(
+                                    context,
+                                    "Email dan password wajib diisi",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+
+                                return@Button
+                            }
+
+                            authManager.signInUserWithEmail(email, password)
+                                .onEach { result ->
+
+                                    if (result is AuthResponse.Success) {
+
+                                        Toast.makeText(
+                                            context,
+                                            "Login berhasil",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+
+                                        Log.d("Login", "Berhasil Login")
+
+                                        onNavigateToHome()
+
+                                    } else if (result is AuthResponse.Error) {
+
+                                        Toast.makeText(
+                                            context,
+                                            "Email atau password salah",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+
+                                        Log.e("Login Error", result.Message ?: "Unknown Error")
+                                    }
+                                }
+                                .launchIn(coroutineScope)
+
+
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp)

@@ -21,6 +21,8 @@ import com.stevencorne.gymhelper.screens.SignInScreen
 import com.stevencorne.gymhelper.screens.SignUpScreen
 import com.stevencorne.gymhelper.ui.theme.GymHelperTheme
 
+
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

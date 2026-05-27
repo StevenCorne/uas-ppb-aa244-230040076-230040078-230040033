@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -51,17 +50,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
+import com.stevencorne.gymhelper.utilities.AuthManager
 
 
 
 @Composable
 fun HomeScreen() {
+    val context = LocalContext.current
+    val authManager = remember { AuthManager(context) }
+
+    var namaPanggilan by remember { mutableStateOf("...") }
+
+    LaunchedEffect(Unit) {
+        val profile = authManager.getUserProfile()
+        if (profile != null) {
+            namaPanggilan = profile.nama_panggilan
+        } else {
+            namaPanggilan = "Guest"
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(AppBackground)
     ) {
-        HeaderSection()
+        HeaderSection(namaPanggilan = namaPanggilan)
         Spacer(modifier = Modifier.height(8.dp))
 
         HomeScreenContent()
@@ -70,7 +83,7 @@ fun HomeScreen() {
 
 
 @Composable
-fun HeaderSection() {
+fun HeaderSection(namaPanggilan: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -85,7 +98,7 @@ fun HeaderSection() {
 
     ) {
         Text(
-            text = "Selamat Berolahraga,\nSteven!",
+            text = "Selamat Berolahraga,\n$namaPanggilan!!",
             fontSize = 20.sp,
             fontWeight = FontWeight.ExtraBold,
             color = Color.White,
