@@ -68,6 +68,9 @@ class AuthManager(
     fun getCurrentUserId(): String? {
         return supabase.auth.currentUserOrNull()?.id
     }
+    fun getCurrentUserEmail(): String? {
+        return supabase.auth.currentUserOrNull()?.email
+    }
 
     suspend fun insertProfile(profile: Profile) {
         supabase.from("profiles").insert(profile)

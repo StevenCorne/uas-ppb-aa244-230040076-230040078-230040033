@@ -14,6 +14,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.stevencorne.gymhelper.components.BottomNavigationBar
 import com.stevencorne.gymhelper.components.NavRoutes
+import com.stevencorne.gymhelper.screens.EditProfileScreen
 import com.stevencorne.gymhelper.screens.HomeScreen
 import com.stevencorne.gymhelper.screens.ProfileScreen
 import com.stevencorne.gymhelper.screens.ScheduleScreen
@@ -71,14 +72,21 @@ fun RootNavigation() {
         }
 
         composable("main") {
-            MainScreen()
+            MainScreen(onLogout = {
+                rootNavController.navigate("signin") {
+                    popUpTo("main") { inclusive = true }
+                }
+            })
         }
+
+
+
     }
 }
 
 
 @Composable
-fun MainScreen() {
+fun MainScreen(onLogout: () -> Unit) {
     val navController = rememberNavController()
 
     Scaffold(
@@ -99,7 +107,18 @@ fun MainScreen() {
                 ScheduleScreen()
             }
             composable(NavRoutes.PROFILE) {
-                ProfileScreen()
+                ProfileScreen(
+                    onNavigateToSignIn = onLogout,
+                    onNavigateToEditProfile = {
+                        navController.navigate("edit_profile")
+                    }
+                )
+            }
+            composable("edit_profile") {
+                EditProfileScreen(
+                    initialProfile = null,
+                    onNavigateBack = { navController.popBackStack() }
+                )
             }
         }
     }

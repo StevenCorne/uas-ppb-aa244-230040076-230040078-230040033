@@ -12,7 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.*
@@ -56,18 +56,18 @@ val miringShapeBawah = GenericShape { size, _ ->
     close()
 }
     @Composable
-    fun ProfileScreen() {
+    fun ProfileScreen(
+        onNavigateToSignIn: () -> Unit,
+        onNavigateToEditProfile: () -> Unit
+    ) {
         val context = LocalContext.current
-        var namaLengkap by remember { mutableStateOf("...") }
+        var userProfile by remember { mutableStateOf<Profile?>(null) }
         val authManager = remember { AuthManager(context) }
+        var userEmail by remember { mutableStateOf("...") }
 
         LaunchedEffect(Unit) {
-            val profile = authManager.getUserProfile()
-            if (profile != null) {
-                namaLengkap = profile.nama_lengkap
-            } else {
-                namaLengkap = "Guest"
-            }
+            userProfile = authManager.getUserProfile()
+            userEmail = authManager.getCurrentUserEmail() ?: "..."
         }
         Box(
             modifier = Modifier
@@ -102,13 +102,23 @@ val miringShapeBawah = GenericShape { size, _ ->
                 TopAppBarSection()
                 Spacer(modifier = Modifier.height(70.dp))
 
-                ProfileInfoSection(namaLengkap = namaLengkap)
+                ProfileInfoSection(namaLengkap = userProfile?.nama_lengkap ?: "Guest")
                 Spacer(modifier = Modifier.height(32.dp))
 
-                BiodataSection()
+                BiodataSection(namaLengkap = userProfile?.nama_lengkap ?: "...",
+                    namaPanggilan = userProfile?.nama_panggilan ?: "...",
+                    email = userEmail ?: "...",
+                    tanggalLahir = userProfile?.tanggal_lahir ?: "...",
+                    nomorTelepon = userProfile?.nomor_telepon ?: "...",
+                    jenisKelamin = userProfile?.jenis_kelamin ?: "...",
+                    tinggiBadan = userProfile?.tinggi_badan?.toString() ?: "...",
+                    beratBadan = userProfile?.berat_badan?.toString() ?: "...")
                 Spacer(modifier = Modifier.height(24.dp))
 
-                MenuSection()
+                MenuSection(
+                    onLogout = onNavigateToSignIn,
+                    onEditProfile = onNavigateToEditProfile
+                )
                 Spacer(modifier = Modifier.height(40.dp))
             }
         }
@@ -152,22 +162,20 @@ val miringShapeBawah = GenericShape { size, _ ->
                 fontWeight = FontWeight.ExtraBold,
                 color = TextPrimary
             )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = "Konsisten lebih baik daripada sempurna",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                color = TextPrimary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 32.dp)
-            )
         }
     }
 
     @Composable
-    fun BiodataSection() {
+    fun BiodataSection(
+        namaLengkap: String,
+        namaPanggilan: String,
+        email: String,
+        tanggalLahir: String,
+        nomorTelepon: String,
+        jenisKelamin: String,
+        tinggiBadan: String,
+        beratBadan: String) 
+    {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -178,14 +186,14 @@ val miringShapeBawah = GenericShape { size, _ ->
         ) {
             data(
                 modifier = Modifier.fillMaxWidth(),
-                namaLengkap = "-",
-                namaPanggilan = "-",
-                email = "-",
-                tanggalLahir = "-",
-                nomorTelepon = "-",
-                jenisKelamin = "-",
-                tinggiBadan = "-",
-                beratBadan = "-"
+                namaLengkap = namaLengkap,
+                namaPanggilan = namaPanggilan,
+                email = email,
+                tanggalLahir = tanggalLahir,
+                nomorTelepon = nomorTelepon,
+                jenisKelamin = jenisKelamin,
+                tinggiBadan = tinggiBadan,
+                beratBadan = beratBadan
             )
             }
     }
@@ -200,7 +208,7 @@ fun BiodataItemRow(label: String, value: String) {
     ) {
         Text(
             text = label,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1.3f),
             fontSize = 14.sp,
             color = TextSecondary
         )
@@ -258,7 +266,7 @@ fun BiodataItemRow(label: String, value: String) {
     }
 
     @Composable
-    fun MenuSection() {
+    fun MenuSection(onLogout: () -> Unit, onEditProfile: () -> Unit) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -270,26 +278,17 @@ fun BiodataItemRow(label: String, value: String) {
             Column(
                 modifier = Modifier.padding(vertical = 12.dp)
             ) {
+
                 MenuItem(
-                    icon = Icons.Default.FitnessCenter,
-                    title = "Target PR Saya (Kekuatan)",
-                    onClick = { /* TODO */ }
-                )
-                MenuItem(
-                    icon = Icons.Outlined.Notifications,
-                    title = "Pengingat Latihan Gym",
-                    onClick = { /* TODO */ }
-                )
-                MenuItem(
-                    icon = Icons.Outlined.Lock,
-                    title = "Log Latihan & Privasi",
-                    onClick = { /* TODO */ }
+                    icon = Icons.Outlined.Edit,
+                    title = "Edit Profile",
+                    onClick = onEditProfile
                 )
                 MenuItem(
                     icon = Icons.AutoMirrored.Filled.ExitToApp,
                     title = "Keluar",
                     isLogout = true,
-                    onClick = { /* TODO */ }
+                    onClick = onLogout
                 )
             }
         }
@@ -314,7 +313,7 @@ fun BiodataItemRow(label: String, value: String) {
             Icon(
                 imageVector = icon,
                 contentDescription = title,
-                tint = PrimaryRed, // Semua ikon berwarna merah
+                tint = PrimaryRed,
                 modifier = Modifier.size(26.dp)
             )
             Spacer(modifier = Modifier.width(16.dp))
@@ -322,7 +321,7 @@ fun BiodataItemRow(label: String, value: String) {
                 text = title,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = contentColor
+                color = PrimaryRed
             )
         }
     }
@@ -335,6 +334,9 @@ fun BiodataItemRow(label: String, value: String) {
     @Composable
     fun ProfileScreenPreview() {
         MaterialTheme {
-            ProfileScreen()
+            ProfileScreen(
+                onNavigateToSignIn = {},
+                onNavigateToEditProfile = {}
+            )
         }
     }
