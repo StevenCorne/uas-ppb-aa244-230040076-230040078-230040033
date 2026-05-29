@@ -21,8 +21,8 @@ class AuthManager(
     private val context: Context
 ){
     private val supabase = createSupabaseClient(
-    supabaseUrl = "https://tfzthfknogudmuzwoluz.supabase.co",
-    supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmenRoZmtub2d1ZG11endvbHV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyNTUwNzAsImV4cCI6MjA5NDgzMTA3MH0.MHfaTGV8kmECTdbH5hM544igfjRKtSXlwJGq6DyVHCI"
+        supabaseUrl = "https://tfzthfknogudmuzwoluz.supabase.co",
+        supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmenRoZmtub2d1ZG11endvbHV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyNTUwNzAsImV4cCI6MjA5NDgzMTA3MH0.MHfaTGV8kmECTdbH5hM544igfjRKtSXlwJGq6DyVHCI"
     ) {
         install(Auth)
         install(io.github.jan.supabase.postgrest.Postgrest)

@@ -58,7 +58,6 @@ import com.stevencorne.gymhelper.utilities.AuthManager
 fun HomeScreen() {
     val context = LocalContext.current
     val authManager = remember { AuthManager(context) }
-
     var namaPanggilan by remember { mutableStateOf("...") }
 
     LaunchedEffect(Unit) {
