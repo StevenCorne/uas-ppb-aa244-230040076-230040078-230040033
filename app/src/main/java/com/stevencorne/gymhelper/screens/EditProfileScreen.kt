@@ -35,13 +35,12 @@ import kotlinx.coroutines.flow.onEach
 
 @Composable
 fun EditProfileScreen(
-    initialProfile: Profile?, // Data profil saat ini untuk pre-fill
-    onNavigateBack: () -> Unit // Navigasi kembali setelah sukses save
+    initialProfile: Profile?,
+    onNavigateBack: () -> Unit
 ) {
     val context = LocalContext.current
     val authManager = remember { AuthManager(context) }
-    
-    // Mengisi state awal dengan data dari initialProfile jika ada
+
     var namaLengkap by remember { mutableStateOf(initialProfile?.nama_lengkap ?: "") }
     var namaPanggilan by remember { mutableStateOf(initialProfile?.nama_panggilan ?: "") }
     var nomorTelepon by remember { mutableStateOf(initialProfile?.nomor_telepon ?: "") }
@@ -52,7 +51,6 @@ fun EditProfileScreen(
 
     val coroutineScope = rememberCoroutineScope()
 
-    // Jika initialProfile null (karena navigasi dari profil), coba muat data
     LaunchedEffect(Unit) {
         if (initialProfile == null) {
             val loadedProfile = authManager.getUserProfile()
@@ -95,7 +93,7 @@ fun EditProfileScreen(
 
             NamaLogo(
                 text = "Edit Profil",
-                fontSize = 45.sp, // Sedikit diperkecil agar pas
+                fontSize = 45.sp,
                 fillColor = PrimaryRed,
                 outlineColor = Color.Black,
                 strokeWidth = 20f
@@ -136,51 +134,56 @@ fun EditProfileScreen(
 
                     Button(
                         onClick = {
-//                            if (
-//                                namaLengkap.isEmpty() ||
-//                                namaPanggilan.isEmpty() ||
-//                                nomorTelepon.isEmpty() ||
-//                                tanggalLahir.isEmpty() ||
-//                                jenisKelamin.isEmpty() ||
-//                                tinggiBadan.isEmpty() ||
-//                                beratBadan.isEmpty()
-//                            ) {
-//                                Toast.makeText(context, "Semua data wajib diisi", Toast.LENGTH_SHORT).show()
-//                                return@Button
-//                            }
-//
-//                            val tinggi = tinggiBadan.toIntOrNull()
-//                            val berat = beratBadan.toIntOrNull()
-//
-//                            if (tinggi == null || berat == null) {
-//                                Toast.makeText(context, "Tinggi dan berat harus angka", Toast.LENGTH_SHORT).show()
-//                                return@Button
-//                            }
-//
-//                            // Membuat objek profile baru dengan data yang diupdate
-//                            val updatedProfile = Profile(
-//                                id = initialProfile?.id ?: "", // Tetap gunakan ID yang lama
-//                                nama_lengkap = namaLengkap,
-//                                nama_panggilan = namaPanggilan,
-//                                nomor_telepon = nomorTelepon,
-//                                tanggal_lahir = tanggalLahir,
-//                                jenis_kelamin = jenisKelamin,
-//                                tinggi_badan = tinggi,
-//                                berat_badan = berat
-//                            )
-//
-//                            // CATATAN: Pastikan Anda membuat fungsi updateProfile di AuthManager yang mengarah ke tabel Supabase
-//                            authManager.updateProfile(updatedProfile)
-//                                .onEach { result ->
-//                                    if (result is AuthResponse.Success) {
-//                                        Toast.makeText(context, "Profil berhasil diperbarui!", Toast.LENGTH_SHORT).show()
-//                                        onNavigateBack()
-//                                    } else if (result is AuthResponse.Error) {
-//                                        Toast.makeText(context, result.Message ?: "Gagal memperbarui profil", Toast.LENGTH_LONG).show()
-//                                        Log.e("EditProfileError", result.Message ?: "")
-//                                    }
-//                                }
-//                                .launchIn(coroutineScope)
+                            if (
+                                namaLengkap.isEmpty() ||
+                                namaPanggilan.isEmpty() ||
+                                nomorTelepon.isEmpty() ||
+                                tanggalLahir.isEmpty() ||
+                                jenisKelamin.isEmpty() ||
+                                tinggiBadan.isEmpty() ||
+                                beratBadan.isEmpty()
+                            ) {
+                                Toast.makeText(context, "Semua data wajib diisi", Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
+
+                            val tinggi = tinggiBadan.toIntOrNull()
+                            val berat = beratBadan.toIntOrNull()
+
+                            if (tinggi == null || berat == null) {
+                                Toast.makeText(context, "Tinggi dan berat harus angka", Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
+
+                            val currentUserId = authManager.getCurrentUserId()
+
+                            if (currentUserId == null) {
+                                Toast.makeText(context, "Sesi login tidak valid", Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
+
+                            val updatedProfile = Profile(
+                                id = initialProfile?.id ?: currentUserId,
+                                nama_lengkap = namaLengkap,
+                                nama_panggilan = namaPanggilan,
+                                nomor_telepon = nomorTelepon,
+                                tanggal_lahir = tanggalLahir,
+                                jenis_kelamin = jenisKelamin,
+                                tinggi_badan = tinggi,
+                                berat_badan = berat
+                            )
+
+                            authManager.updateProfile(updatedProfile)
+                                .onEach { result ->
+                                    if (result is AuthResponse.Success) {
+                                        Toast.makeText(context, "Profil berhasil diperbarui!", Toast.LENGTH_SHORT).show()
+                                        onNavigateBack()
+                                    } else if (result is AuthResponse.Error) {
+                                        Toast.makeText(context, result.Message ?: "Gagal memperbarui profil", Toast.LENGTH_LONG).show()
+                                        Log.e("EditProfileError", result.Message ?: "")
+                                    }
+                                }
+                                .launchIn(coroutineScope)
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -193,7 +196,6 @@ fun EditProfileScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // Tombol Batal
                     OutlinedButton(
                         onClick = onNavigateBack,
                         modifier = Modifier

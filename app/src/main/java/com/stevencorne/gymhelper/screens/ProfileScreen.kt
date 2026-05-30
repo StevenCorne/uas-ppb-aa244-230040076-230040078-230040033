@@ -1,6 +1,9 @@
 package com.stevencorne.gymhelper.screens
 
-import androidx.compose.foundation.Image
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,10 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.*
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
@@ -22,24 +22,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stevencorne.gymhelper.ui.theme.*
 import androidx.compose.ui.platform.LocalContext
+import coil.compose.AsyncImage
 import com.stevencorne.gymhelper.utilities.AuthManager
+import com.stevencorne.gymhelper.utilities.AuthResponse
 import com.stevencorne.gymhelper.utilities.Profile
+import kotlinx.coroutines.launch
 
 val miringShape = GenericShape { size, _ ->
     moveTo(0f, 0f)
@@ -64,6 +66,43 @@ val miringShapeBawah = GenericShape { size, _ ->
         var userProfile by remember { mutableStateOf<Profile?>(null) }
         val authManager = remember { AuthManager(context) }
         var userEmail by remember { mutableStateOf("...") }
+
+        var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
+        val coroutineScope = rememberCoroutineScope()
+
+        val photoPickerLauncher = rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.PickVisualMedia(),
+            onResult = { uri ->
+                if (uri != null) {
+
+                    selectedImageUri = uri
+
+                    coroutineScope.launch {
+                        Toast.makeText(context, "Mengunggah foto...", Toast.LENGTH_SHORT).show()
+
+                        val publicUrl = authManager.uploadProfileImage(uri)
+
+                        if (publicUrl != null) {
+
+                            userProfile?.let { currentProfile ->
+                                val updatedProfile = currentProfile.copy(foto_profil_url = publicUrl)
+
+                                authManager.updateProfile(updatedProfile).collect { result ->
+                                    if (result is AuthResponse.Success) {
+                                        Toast.makeText(context, "Foto berhasil diperbarui!", Toast.LENGTH_SHORT).show()
+                                        userProfile = updatedProfile
+                                    } else if (result is AuthResponse.Error) {
+                                        Toast.makeText(context, "Gagal menyimpan link foto", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
+                        } else {
+                            Toast.makeText(context, "Gagal mengunggah foto ke Storage", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }
+        )
 
         LaunchedEffect(Unit) {
             userProfile = authManager.getUserProfile()
@@ -102,7 +141,18 @@ val miringShapeBawah = GenericShape { size, _ ->
                 TopAppBarSection()
                 Spacer(modifier = Modifier.height(70.dp))
 
-                ProfileInfoSection(namaLengkap = userProfile?.nama_lengkap ?: "Guest")
+                ProfileInfoSection(
+                    namaLengkap = userProfile?.nama_lengkap ?: "Guest",
+                    fotoUrl = userProfile?.foto_profil_url,
+                    localUri = selectedImageUri,
+                    onClickFoto = {
+
+                        photoPickerLauncher.launch(
+                            androidx.activity.result.PickVisualMediaRequest(
+                                ActivityResultContracts.PickVisualMedia.ImageOnly
+                            )
+                        )
+                    })
                 Spacer(modifier = Modifier.height(32.dp))
 
                 BiodataSection(namaLengkap = userProfile?.nama_lengkap ?: "...",
@@ -140,19 +190,66 @@ val miringShapeBawah = GenericShape { size, _ ->
 
 
     @Composable
-    fun ProfileInfoSection(namaLengkap: String) {
+    fun ProfileInfoSection(
+        namaLengkap: String,
+        fotoUrl: String?,
+        localUri: Uri?,
+        onClickFoto: () -> Unit) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Image(
-                painter = ColorPainter(Color.LightGray),
-                contentDescription = "Foto Profil",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(180.dp)
-                    .clip(CircleShape)
-                    .background(Color.LightGray)
-            )
+            val imageModel = localUri ?: fotoUrl
+
+            if (imageModel != null) {
+                Box(
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(CircleShape)
+                        .clickable { onClickFoto() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    AsyncImage(
+                        model = imageModel,
+                        contentDescription = "Foto Profil",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(180.dp)
+                            .clip(CircleShape)
+                            .clickable { onClickFoto() }
+                            .background(Color.LightGray)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.25f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Edit,
+                            contentDescription = "Ganti Foto Profil",
+                            tint = Color.White.copy(alpha = 0.8f),
+                            modifier = Modifier.size(40.dp)
+                        )
+                    }
+                }
+            } else {
+
+                Box(
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(CircleShape)
+                        .background(Color.LightGray)
+                        .clickable { onClickFoto() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Edit,
+                        contentDescription = "Tambah Foto",
+                        tint = Color.White,
+                        modifier = Modifier.size(40.dp)
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -301,7 +398,6 @@ fun BiodataItemRow(label: String, value: String) {
         isLogout: Boolean = false,
         onClick: () -> Unit
     ) {
-        val contentColor = if (isLogout) PrimaryRed else TextPrimary
 
         Row(
             modifier = Modifier

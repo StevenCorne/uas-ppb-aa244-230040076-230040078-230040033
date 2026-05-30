@@ -78,9 +78,6 @@ fun RootNavigation() {
                 }
             })
         }
-
-
-
     }
 }
 

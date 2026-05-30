@@ -1,6 +1,7 @@
 package com.stevencorne.gymhelper.utilities
 
 import android.content.Context
+import android.net.Uri
 import android.util.Log
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.auth
@@ -11,6 +12,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import io.github.jan.supabase.storage.Storage
+import io.github.jan.supabase.storage.storage
 
 sealed interface AuthResponse{
     data object  Success: AuthResponse
@@ -26,6 +29,7 @@ class AuthManager(
     ) {
         install(Auth)
         install(io.github.jan.supabase.postgrest.Postgrest)
+        install(Storage)
     }
 
     fun signUpUserWithEmail(
@@ -93,5 +97,43 @@ class AuthManager(
         }
     }
 
+    fun updateProfile(profile: Profile): Flow<AuthResponse> = flow {
+        try {
+            supabase.from("profiles").update(profile) {
+                filter {
+                    eq("id", profile.id)
+                }
+            }
+            emit(AuthResponse.Success)
+        } catch (e: Exception) {
+            emit(AuthResponse.Error(e.localizedMessage ?: "Gagal memperbarui profil"))
+        }
+    }
 
+
+    suspend fun uploadProfileImage(imageUri: Uri): String? {
+        return try {
+            val userId = getCurrentUserId() ?: throw Exception("User belum login")
+
+            val imageBytes = context.contentResolver.openInputStream(imageUri)?.use { inputStream ->
+                inputStream.readBytes()
+            } ?: throw Exception("Gagal membaca file gambar")
+
+            val fileName = "$userId-profile.jpg"
+
+            val bucket = supabase.storage.from("FotoProfil")
+
+            bucket.upload(path = fileName, data = imageBytes) {
+                upsert = true
+            }
+
+            val timestamp = System.currentTimeMillis()
+            val publicUrl = bucket.publicUrl(fileName) + "?t=$timestamp"
+
+            publicUrl
+        } catch (e: Exception) {
+            Log.e("UploadImageError", e.localizedMessage ?: "Gagal upload gambar ke Supabase")
+            null
+        }
+    }
 }

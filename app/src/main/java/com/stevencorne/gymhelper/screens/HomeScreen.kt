@@ -215,18 +215,18 @@ fun HomeScreenContent() {
                         query.contains(
                             "bench",
                             ignoreCase = true
-                        ) -> 5  // Index Bench Press Carousel
-                        query.contains("dead", ignoreCase = true) -> 6   // Index Dead Lift Carousel
-                        query.contains("leg", ignoreCase = true) -> 7    // Index Leg Press Carousel
+                        ) -> 5
+                        query.contains("dead", ignoreCase = true) -> 6
+                        query.contains("leg", ignoreCase = true) -> 7
                         query.contains(
                             "military",
                             ignoreCase = true
-                        ) -> 8 // Index Military Press Carousel
-                        query.contains("squat", ignoreCase = true) -> 9  // Index Squat Carousel
+                        ) -> 8
+                        query.contains("squat", ignoreCase = true) -> 9
                         query.contains("tips", ignoreCase = true) || query.contains(
                             "trick",
                             ignoreCase = true
-                        ) -> 4 // Index Title Tips & Tricks
+                        ) -> 4
                         else -> -1
                     }
 
@@ -368,7 +368,7 @@ fun extractYoutubeId(url: String): String? {
 
     @Composable
     fun SearchBarSection(onSearchTriggered: (String) -> Unit) {
-        // State untuk menampung teks yang sedang diketik user
+
         var searchQuery by remember { mutableStateOf("") }
 
         Row(
@@ -387,7 +387,7 @@ fun extractYoutubeId(url: String): String? {
                 singleLine = true,
                 decorationBox = { innerTextField ->
                     Box(modifier = Modifier.fillMaxWidth()) {
-                        // Efek placeholder teks bayangan jika belum mengetik apa pun
+
                         if (searchQuery.isEmpty()) {
                             Text(
                                 text = "Ketik Disini...",
