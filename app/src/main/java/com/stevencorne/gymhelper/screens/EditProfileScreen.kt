@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stevencorne.gymhelper.R
@@ -209,5 +210,16 @@ fun EditProfileScreen(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true, device = "spec:width=1080px,height=2280px,dpi=400", backgroundColor = 0xFFFFFFFF)
+@Composable
+fun EditProfileScreenPreview() {
+    MaterialTheme {
+        EditProfileScreen(
+            initialProfile = null,
+            onNavigateBack = {}
+        )
     }
 }

@@ -136,4 +136,47 @@ class AuthManager(
             null
         }
     }
+
+
+    suspend fun getExercisesByAgeAndPart(bodyPart: String, age: Int): List<ExerciseModel> {
+        return try {
+            supabase.from("exercises")
+                .select {
+                    filter {
+                        eq("body_part", bodyPart)
+                        lte("min_age", age)
+                        gte("max_age", age)
+                    }
+                }
+                .decodeList<ExerciseModel>()
+        } catch (e: Exception) {
+            Log.e("GetExercisesError", e.localizedMessage ?: "Gagal")
+
+            // KITA MUNCULKAN ERRORNYA LANGSUNG KE LAYAR HP AGAR KETAHUAN PENYAKITNYA!
+            listOf(
+                ExerciseModel(
+                    body_part = bodyPart,
+                    level = "Beginner",
+                    min_age = 0,
+                    max_age = 99,
+                    exercise_text = "ERROR SUPABASE: ${e.message}"
+                ),
+                ExerciseModel(
+                    body_part = bodyPart,
+                    level = "Intermediate",
+                    min_age = 0,
+                    max_age = 99,
+                    exercise_text = "ERROR SUPABASE: ${e.message}"
+                ),
+                ExerciseModel(
+                    body_part = bodyPart,
+                    level = "Pro",
+                    min_age = 0,
+                    max_age = 99,
+                    exercise_text = "ERROR SUPABASE: ${e.message}"
+                )
+            )
+        }
+    }
 }
+

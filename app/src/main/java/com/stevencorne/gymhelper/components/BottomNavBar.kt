@@ -22,7 +22,7 @@ fun BottomNavigationBar(navController: NavController) {
         containerColor = Color.White,
         contentColor = Color.LightGray
     ) {
-        // Kita bisa langsung pakai variabel 'bottomNavItems' dari file sebelah!
+
         bottomNavItems.forEach { item ->
             val isSelected = currentRoute == item.route
 

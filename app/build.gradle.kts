@@ -72,5 +72,6 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.4")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("io.coil-kt:coil-compose:2.6.0")
+    implementation("org.tensorflow:tensorflow-lite:2.14.0")
 
 }

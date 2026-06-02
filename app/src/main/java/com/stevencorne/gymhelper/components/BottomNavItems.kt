@@ -4,12 +4,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.filled.Recommend
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Recommend
 import androidx.compose.ui.graphics.vector.ImageVector
 
-// Data class untuk struktur item navigasi
 data class BottomNavItem(
     val route: String,
     val label: String,
@@ -17,20 +17,18 @@ data class BottomNavItem(
     val iconFilled: ImageVector
 )
 
-// Object untuk menyimpan nama-nama rute
 object NavRoutes {
     const val HOME = "home"
-    const val SCHEDULE = "schedule"
+    const val RECOMMENDATION = "recommendation"
     const val PROFILE = "profile"
 }
 
-// Daftar item navigasi yang akan ditampilkan
 val bottomNavItems = listOf(
     BottomNavItem(
-        route = NavRoutes.SCHEDULE,
-        label = "Jadwal",
-        iconOutline = Icons.Outlined.CalendarToday,
-        iconFilled = Icons.Filled.CalendarToday
+        route = NavRoutes.RECOMMENDATION,
+        label = "Rekomendasi",
+        iconOutline = Icons.Outlined.Recommend,
+        iconFilled = Icons.Filled.Recommend
     ),
     BottomNavItem(
         route = NavRoutes.HOME,

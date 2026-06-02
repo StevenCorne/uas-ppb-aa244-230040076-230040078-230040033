@@ -17,7 +17,7 @@ import com.stevencorne.gymhelper.components.NavRoutes
 import com.stevencorne.gymhelper.screens.EditProfileScreen
 import com.stevencorne.gymhelper.screens.HomeScreen
 import com.stevencorne.gymhelper.screens.ProfileScreen
-import com.stevencorne.gymhelper.screens.ScheduleScreen
+import com.stevencorne.gymhelper.screens.RecommendationScreen
 import com.stevencorne.gymhelper.screens.SignInScreen
 import com.stevencorne.gymhelper.screens.SignUpScreen
 import com.stevencorne.gymhelper.ui.theme.GymHelperTheme
@@ -100,8 +100,8 @@ fun MainScreen(onLogout: () -> Unit) {
             composable(NavRoutes.HOME) {
                 HomeScreen()
             }
-            composable(NavRoutes.SCHEDULE) {
-                ScheduleScreen()
+            composable(NavRoutes.RECOMMENDATION) {
+                RecommendationScreen()
             }
             composable(NavRoutes.PROFILE) {
                 ProfileScreen(
